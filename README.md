@@ -83,17 +83,18 @@ claude plugin install monha-frontend@monha
 
 ## 확인한 것과 확인하지 않은 것
 
-Claude Code 2.1.358에서 `--plugin-dir`로 플러그인을 불러와 다음을 확인했습니다.
+Claude Code 2.1.358에서 `--plugin-dir`로 불러온 상태와 마켓플레이스에서 프로젝트 범위로 설치한 상태에서 다음을 확인했습니다.
 
 - 플러그인의 `Stop` 훅이 종료를 막고, 모델이 `monha:reviewer`를 불러 리뷰를 받았습니다.
 - 리뷰어의 보고에 훅이 넣어 준 프로젝트 설정이 쓰였습니다.
-- 리뷰가 끝난 기록이 남아 다음 종료는 막히지 않았습니다.
+- 리뷰가 끝난 기록이 플러그인의 데이터 폴더에 남아 다음 종료는 막히지 않았습니다.
+- 설치한 상태에서는 리뷰어가 승인한 뒤 모델이 `monha:qa`까지 불렀습니다.
 
 다음은 확인하지 않았습니다.
 
-- 마켓플레이스에서 설치한 상태로 같은 흐름이 도는지 확인하지 않았습니다.
 - 리뷰어가 백그라운드에서 도는 동안 훅 입력에 에이전트 이름이 `monha:reviewer`로 들어오는지 확인하지 않았습니다. 다르게 들어오면 리뷰 요청이 한 번 더 나갈 수 있습니다.
-- `monha:planner`, `monha:developer`, `monha:qa`, `monha:writer`, `monha-frontend:designer`는 실제 세션에서 불러 보지 않았습니다.
+- `monha:planner`, `monha:developer`, `monha:writer`, `monha-frontend:designer`는 실제 세션에서 불러 보지 않았습니다.
+- `monha-frontend`만 설치했을 때 `monha`가 함께 설치되는지 확인하지 않았습니다.
 - bun과 yarn 2 이상에서 찾아낸 검사 명령을 실제로 실행해 보지 않았습니다.
 - 검사가 시간 제한을 넘겼을 때 그 검사가 띄운 하위 프로세스까지 끝나는지 확인하지 않았습니다.
 
