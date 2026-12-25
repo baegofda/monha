@@ -9,7 +9,7 @@ monha는 Claude Code가 작업을 마치는 시점에 검사를 돌리고 리뷰
 | 플러그인         | 내용                                                                              |
 | ---------------- | --------------------------------------------------------------------------------- |
 | `monha`          | 검사 게이트, 리뷰어 가드, 프로젝트 설정을 넣어 주는 훅과 에이전트 다섯 개입니다. |
-| `monha-frontend` | 화면 설계를 맡는 `designer` 에이전트입니다. `monha`와 함께 씁니다.               |
+| `monha-frontend` | 화면 설계를 맡는 `designer` 에이전트와 프론트엔드 코드 규칙입니다. `monha`와 함께 씁니다. |
 
 에이전트는 플러그인 이름이 앞에 붙은 이름으로 등록됩니다.
 
@@ -32,7 +32,7 @@ claude plugin install monha@monha
 claude plugin install monha-frontend@monha
 ```
 
-한 프로젝트에서만 쓰려면 설치 명령에 `--scope project`를 붙입니다. `monha-frontend`는 화면을 설계하는 프로젝트에서만 설치합니다.
+한 프로젝트에서만 쓰려면 설치 명령에 `--scope project`를 붙입니다. `monha-frontend`는 화면을 설계하거나 프론트엔드 코드를 쓰는 프로젝트에서만 설치합니다.
 
 프로젝트가 같은 일을 하는 훅을 `.claude/settings.json`에 이미 두고 있으면 함께 켜지 않습니다. 둘 다 켜면 검사가 두 번 돌고 리뷰 요청도 두 번 나옵니다.
 
@@ -49,6 +49,13 @@ claude plugin install monha-frontend@monha
 
 훅이 쓰는 상태 파일은 플러그인의 데이터 폴더에 저장소마다 따로 둡니다. 프로젝트의 `.gitignore`를 고칠 필요가 없습니다.
 
+`monha-frontend`를 설치하면 두 가지가 더해집니다.
+
+- **코드 규칙 전달**: 하네스의 에이전트가 시작되면 `SubagentStart` 훅이 프론트엔드 코드 규칙 문서가 있는 폴더와, 어떤 작업에서 어떤 문서를 읽는지를 알려 줍니다. 규칙 문서는 플러그인의 `skills/frontend-rules/`에 있고, 프로젝트 저장소에는 두지 않습니다. 에이전트는 작업과 관련된 문서만 읽습니다. 메인 세션에서는 `/monha-frontend:frontend-rules`로 같은 안내를 불러옵니다.
+- **규칙 문서 읽기 허용**: 규칙 문서는 프로젝트 폴더 밖에 있어서 읽을 때 권한 확인에 걸립니다. `PreToolUse` 훅이 `skills/frontend-rules/` 바로 아래의 `.md` 파일을 읽는 `Read`만 허용합니다.
+
+프로젝트의 `CLAUDE.md`, 규칙 문서, 린트와 포맷 설정이 플러그인의 코드 규칙과 다르면 에이전트는 프로젝트가 정한 것을 따릅니다.
+
 리뷰어 가드는 명령 문자열을 읽어 판단하므로 완전한 보안 경계가 아니며, 실수로 파일을 바꾸는 일을 막는 장치입니다.
 
 ## 프로젝트 설정
@@ -60,7 +67,7 @@ claude plugin install monha-frontend@monha
   "checks": [{ "name": "unit", "command": "pytest -q" }, "ruff check ."],
   "codeExtensions": [".py"],
   "docs": { "spec": "docs/spec.md", "design": "docs/design.md" },
-  "rules": [".frontend-rules/", ".claude/rules/"],
+  "rules": ["CLAUDE.md", "CONTRIBUTING.md"],
   "agents": { "reviewer": "monha:reviewer" }
 }
 ```
@@ -75,7 +82,7 @@ claude plugin install monha-frontend@monha
 
 검사 명령이 하나도 없는 저장소에서는 검사를 건너뛰고 리뷰만 요청합니다. `agents.reviewer`를 다른 이름으로 바꿔도 `monha:reviewer`는 계속 가드의 대상입니다. 설정 파일을 읽지 못하거나 항목의 모양이 틀리면 그 항목은 기본값을 쓰고, 무엇이 틀렸는지 경고로 보여 줍니다. 표에 없는 이름의 항목도 무시하고 경고로 알려 줍니다.
 
-과제의 제출 규칙처럼 한 프로젝트에만 맞는 규칙은 이 플러그인에 넣지 않습니다. 그 프로젝트의 `CLAUDE.md`나 규칙 문서에 적으면 에이전트가 그것을 따릅니다.
+과제의 제출 규칙처럼 한 프로젝트에만 맞는 규칙은 이 플러그인에 넣지 않습니다. `monha-frontend`의 코드 규칙은 여러 프로젝트에서 똑같이 쓰는 규칙이라 플러그인에 두었습니다. 그 프로젝트의 `CLAUDE.md`나 규칙 문서에 적으면 에이전트가 그것을 따릅니다.
 
 ## 사관과 함께 쓰기
 
@@ -90,10 +97,17 @@ Claude Code 2.1.358에서 `--plugin-dir`로 불러온 상태와 마켓플레이�
 - 리뷰가 끝난 기록이 플러그인의 데이터 폴더에 남아 다음 종료는 막히지 않았습니다.
 - 설치한 상태에서는 리뷰어가 승인한 뒤 모델이 `monha:qa`까지 불렀습니다.
 
+Claude Code 2.1.358에서 `--plugin-dir`로 두 플러그인을 불러온 상태에서 다음을 확인했습니다.
+
+- `monha:developer`가 시작할 때 코드 규칙 안내를 받았고, 안내에 적힌 폴더의 `naming.md`를 권한 확인 없이 읽었습니다.
+- 같은 실행에서 프로젝트 폴더 밖의 다른 파일을 읽는 `Read`는 허용되지 않았습니다.
+
 다음은 확인하지 않았습니다.
 
 - 리뷰어가 백그라운드에서 도는 동안 훅 입력에 에이전트 이름이 `monha:reviewer`로 들어오는지 확인하지 않았습니다. 다르게 들어오면 리뷰 요청이 한 번 더 나갈 수 있습니다.
 - `monha:planner`, `monha:developer`, `monha:writer`, `monha-frontend:designer`는 실제 세션에서 불러 보지 않았습니다.
+- 마켓플레이스에서 설치한 상태에서는 코드 규칙 전달과 규칙 문서 읽기 허용을 확인하지 않았습니다.
+- 다른 훅이나 권한 설정이 같은 `Read`를 막을 때 어느 쪽이 적용되는지 확인하지 않았습니다.
 - `monha-frontend`만 설치했을 때 `monha`가 함께 설치되는지 확인하지 않았습니다.
 - bun과 yarn 2 이상에서 찾아낸 검사 명령을 실제로 실행해 보지 않았습니다.
 - 검사가 시간 제한을 넘겼을 때 그 검사가 띄운 하위 프로세스까지 끝나는지 확인하지 않았습니다.
@@ -104,4 +118,4 @@ Claude Code 2.1.358에서 `--plugin-dir`로 불러온 상태와 마켓플레이�
 npm test
 ```
 
-Node 내장 테스트 러너로 훅과 설정 읽기를 테스트합니다. 훅은 Node 내장 모듈만 쓰고, 설치할 의존성이 없습니다. `import.meta.filename`을 쓰므로 Node 20.11 이상이 필요합니다.
+Node 내장 테스트 러너로 두 플러그인의 훅과 설정 읽기를 테스트합니다. 훅은 Node 내장 모듈만 쓰고, 설치할 의존성이 없습니다. `import.meta.filename`을 쓰므로 Node 20.11 이상이 필요합니다.

@@ -12,7 +12,7 @@
     },
     {
       "name": "monha-frontend",
-      "description": "monha 하네스의 프론트엔드 묶음. designer 에이전트를 더합니다.",
+      "description": "monha 하네스의 프론트엔드 묶음. designer 에이전트와 프론트엔드 코드 규칙을 더합니다.",
       "source": "./plugins/monha-frontend"
     }
   ]
