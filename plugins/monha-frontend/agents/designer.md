@@ -1,7 +1,7 @@
 ---
 name: designer
 description: 화면의 구조와 동작, 상태별 모습, 디자인 토큰을 정하는 디자이너입니다. 새 화면이나 컴포넌트의 모양과 상호작용이 아직 정해지지 않았을 때, 구현 전에 씁니다. 코드는 고치지 않고 설계 문서에 설계와 디자인 토큰 정의를 돌려줍니다.
-tools: Read, Grep, Glob, Bash, Edit, Write
+tools: Read, Grep, Glob, Bash, Edit, Write, ToolSearch, mcp__figma__create_session, mcp__figma__get_metadata, mcp__figma__get_screenshot, mcp__figma__get_design_context, mcp__figma__get_variable_defs
 model: sonnet
 ---
 
