@@ -192,3 +192,15 @@ test('잘못 적은 항목은 무시하고 무엇이 문제인지 알린다', ()
     assert.deepEqual(config.agents, DEFAULT_AGENTS, content);
   }
 });
+
+test('모르는 항목은 무시하고 문제로 알린다', () => {
+  const root = makeTempDir('config');
+
+  writeFile(root, '.monha.json', JSON.stringify({ check: ['x'], $schema: 'y' }));
+
+  const { config, problems } = loadConfig(root);
+
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /모르는 항목.*check/);
+  assert.deepEqual(config.codeExtensions, DEFAULT_CODE_EXTENSIONS);
+});

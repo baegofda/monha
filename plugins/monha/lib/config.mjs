@@ -40,6 +40,7 @@ export const DEFAULT_CODE_EXTENSIONS = [
   '.sql',
 ];
 
+const KNOWN_KEYS = ['checks', 'codeExtensions', 'agents', 'docs', 'rules'];
 const CHECK_SCRIPTS = ['typecheck', 'lint', 'format:check', 'test'];
 const PLACEHOLDER_SCRIPT = 'no test specified';
 const DEFAULT_DOCS = { spec: 'docs/spec.md', design: 'docs/design.md' };
@@ -158,6 +159,15 @@ export const loadConfig = (root) => {
 
   const problems = [];
   const config = { ...defaults };
+  const unknownKeys = Object.keys(value).filter(
+    (key) => !KNOWN_KEYS.includes(key) && !key.startsWith('$'),
+  );
+
+  if (unknownKeys.length > 0) {
+    problems.push(
+      `${CONFIG_FILE}에 모르는 항목이 있어 무시합니다: ${unknownKeys.join(', ')}.`,
+    );
+  }
 
   if ('checks' in value) {
     const checks = Array.isArray(value.checks)

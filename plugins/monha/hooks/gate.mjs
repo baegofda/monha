@@ -24,6 +24,8 @@ const MAX_BUFFER_BYTES = 64 * 1024 * 1024;
 const CACHE_PATH_PREFIX = '.claude/.cache/';
 const STATE_KEY_LENGTH = 16;
 const SHELL_NOT_RUNNABLE_STATUSES = [126, 127];
+const TOOL_NOT_FOUND_OUTPUT =
+  /^(?:sh|bash|zsh|dash)(?:: line \d+)?: (?:\d+: )?\S+: (?:command )?not found$/m;
 const EXHAUSTED = 'exhausted';
 const UNKNOWN_CAUSES = {
   error: '실행 오류(명령을 찾지 못했거나 프로세스를 시작하지 못함)',
@@ -266,10 +268,11 @@ const runCheck = (root, check) => {
     return { script, verdict: 'pass' };
   }
 
-  if (
-    typeof check.shell === 'string' &&
-    SHELL_NOT_RUNNABLE_STATUSES.includes(result.status)
-  ) {
+  const isToolMissing =
+    SHELL_NOT_RUNNABLE_STATUSES.includes(result.status) ||
+    (typeof check.shell !== 'string' && TOOL_NOT_FOUND_OUTPUT.test(output));
+
+  if (isToolMissing) {
     return { script, verdict: 'unknown', cause: 'error' };
   }
 

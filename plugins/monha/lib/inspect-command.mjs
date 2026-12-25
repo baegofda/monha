@@ -133,6 +133,30 @@ const WORKTREE_READ_COMMANDS = ['list'];
 const PACKAGE_MANAGERS = ['pnpm', 'npm', 'yarn', 'bun'];
 const PACKAGE_RUNNERS = ['npx', 'pnpx', 'bunx'];
 const PACKAGE_EXEC_COMMANDS = ['exec', 'dlx', 'x'];
+const PACKAGE_OPTIONS_WITH_VALUE = [
+  '-C',
+  '--dir',
+  '--cwd',
+  '--prefix',
+  '--filter',
+  '-F',
+];
+const PACKAGE_OPTIONS_WITH_OPTIONAL_VALUE = ['-w', '--workspace'];
+const PACKAGE_BUILTIN_WRITE_COMMANDS = [
+  'ci',
+  'clean-install',
+  'install-test',
+  'it',
+  'create',
+  'init',
+  'dedupe',
+  'rebuild',
+  'publish',
+  'patch',
+  'patch-commit',
+];
+const PACKAGE_PM_WRITE_COMMANDS = ['trust', 'migrate'];
+const YARN_INFO_FLAGS = ['--version', '-v', '--help', '-h'];
 const PACKAGE_WRITE_COMMANDS = [
   'format',
   'install',
@@ -580,7 +604,9 @@ const resolveTool = (program, args) => {
   }
 
   if (PACKAGE_MANAGERS.includes(program)) {
-    const [first, second] = positional;
+    const [first, second] = positionalOf(
+      withoutValuesOf(args, PACKAGE_OPTIONS_WITH_VALUE),
+    );
 
     return PACKAGE_EXEC_COMMANDS.includes(first)
       ? path.basename(second ?? '')
@@ -590,13 +616,59 @@ const resolveTool = (program, args) => {
   return program;
 };
 
-const inspectPackageManager = (program, args) => {
-  const [first, second] = positionalOf(args);
+const withoutValuesOf = (args, options) =>
+  args.filter((arg, index) => index === 0 || !options.includes(args[index - 1]));
+
+const findPackageWrite = (program, args) => {
+  const [first, second, third] = positionalOf(args);
   const isRun = first === 'run' || first === 'run-script';
   const packageCommand = isRun ? second : first;
 
   if (PACKAGE_WRITE_COMMANDS.includes(packageCommand)) {
-    return `\`${program} ${packageCommand}\` 명령은 파일이나 의존성을 바꿉니다.`;
+    return packageCommand;
+  }
+
+  if (PACKAGE_BUILTIN_WRITE_COMMANDS.includes(first)) {
+    return first;
+  }
+
+  if (first === 'version' && second !== undefined) {
+    return first;
+  }
+
+  if (first === 'pm' && PACKAGE_PM_WRITE_COMMANDS.includes(second)) {
+    return `${first} ${second}`;
+  }
+
+  if (first === 'pm' && second === 'cache' && third === 'rm') {
+    return `${first} ${second} ${third}`;
+  }
+
+  if (
+    program === 'yarn' &&
+    first === undefined &&
+    !hasAny(args, YARN_INFO_FLAGS)
+  ) {
+    return 'install';
+  }
+
+  return null;
+};
+
+const inspectPackageManager = (program, rawArgs) => {
+  const args = withoutValuesOf(rawArgs, PACKAGE_OPTIONS_WITH_VALUE);
+  const [first, second] = positionalOf(args);
+  const isRun = first === 'run' || first === 'run-script';
+  const packageCommand = isRun ? second : first;
+  const writeCommand =
+    findPackageWrite(program, args) ??
+    findPackageWrite(
+      program,
+      withoutValuesOf(args, PACKAGE_OPTIONS_WITH_OPTIONAL_VALUE),
+    );
+
+  if (writeCommand !== null) {
+    return `\`${program} ${writeCommand}\` 명령은 파일이나 의존성을 바꿉니다.`;
   }
 
   const isScript = !PACKAGE_EXEC_COMMANDS.includes(first);

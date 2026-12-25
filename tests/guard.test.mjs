@@ -153,3 +153,51 @@ test('Bash가 아닌 도구와 해석하지 못한 입력은 지나친다', () =
   assert.deepEqual(runHook('guard.mjs', { payload }), []);
   assert.deepEqual(runHook('guard.mjs', { raw: '{ not json' }), []);
 });
+
+test('옵션 뒤에 오는 패키지 명령과 내장 쓰기 명령도 막는다', async () => {
+  const { inspectCommand } = await import(
+    '../plugins/monha/lib/inspect-command.mjs'
+  );
+  const blocked = [
+    'pnpm -C a add x',
+    'pnpm --filter a add x',
+    'pnpm -w add x',
+    'npm -w a install x',
+    'npm --prefix a install',
+    'bun --cwd a add x',
+    'npm ci',
+    'bun pm trust x',
+    'bun pm cache rm',
+    'bun create vite',
+    'pnpm init',
+    'npm version patch',
+    'yarn',
+    'yarn --cwd a',
+    'yarn --frozen-lockfile',
+    'pnpm --filter web exec eslint --fix .',
+    'pnpm --filter web exec prettier --write .',
+    'pnpm -C a exec eslint --fix .',
+    'npm --prefix a exec eslint --fix .',
+    'bun --cwd a x prettier --write .',
+  ];
+  const allowed = [
+    'pnpm -C a test',
+    'pnpm --filter a lint',
+    'pnpm --filter add test',
+    'npm version',
+    'bun pm ls',
+    'yarn --version',
+    'yarn -v',
+    'pnpm --filter web exec eslint .',
+    'pnpm run build',
+    'npm test',
+  ];
+
+  for (const command of blocked) {
+    assert.notEqual(inspectCommand(command), null, command);
+  }
+
+  for (const command of allowed) {
+    assert.equal(inspectCommand(command), null, command);
+  }
+});

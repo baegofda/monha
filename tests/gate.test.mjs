@@ -381,3 +381,41 @@ test('package.json이 없는 저장소에서도 코드 변경이면 리뷰를 �
   assert.equal(output.decision, 'block');
   assert.match(output.reason, /monha:reviewer/);
 });
+
+test('package.json에서 찾은 검사의 도구가 없으면 실패가 아니라 판정 못 함으로 본다', () => {
+  const root = makeRepo({
+    'package.json': JSON.stringify({ scripts: { lint: 'monha-missing-tool-xyz .' } }),
+    'package-lock.json': '{}',
+    'src.js': 'export const a = 1;\n',
+  });
+  const dataDir = makeTempDir('gate-data');
+
+  writeFile(root, 'src.js', 'export const a = 2;\n');
+  runHook('gate.mjs', { args: ['touched'], dataDir, payload: { cwd: root } });
+
+  const [output] = runHook('gate.mjs', { dataDir, payload: { cwd: root } });
+
+  assert.equal(output.decision, 'block');
+  assert.match(output.reason, /monha:reviewer/);
+  assert.match(output.reason, /판정하지 못/);
+  assert.doesNotMatch(output.reason, /exit 127/);
+});
+
+test('pnpm이 도구를 찾지 못해 exit 1로 끝난 검사도 판정 못 함으로 본다', () => {
+  const root = makeRepo({
+    'package.json': JSON.stringify({ scripts: { lint: 'node fake-pnpm-miss.cjs' } }),
+    'package-lock.json': '{}',
+    'fake-pnpm-miss.cjs':
+      "console.error('sh: monha-missing-xyz: command not found'); process.exit(1);\n",
+    'src.js': 'export const a = 1;\n',
+  });
+  const dataDir = makeTempDir('gate-data');
+
+  writeFile(root, 'src.js', 'export const a = 2;\n');
+  runHook('gate.mjs', { args: ['touched'], dataDir, payload: { cwd: root } });
+
+  const [output] = runHook('gate.mjs', { dataDir, payload: { cwd: root } });
+
+  assert.match(output.reason, /monha:reviewer/);
+  assert.match(output.reason, /판정하지 못/);
+});
