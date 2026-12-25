@@ -1,0 +1,19 @@
+{
+  "name": "monha",
+  "owner": {
+    "name": "baegofda",
+    "url": "https://github.com/baegofda"
+  },
+  "plugins": [
+    {
+      "name": "monha",
+      "description": "프로젝트에 묶이지 않는 검증 하네스. 종료 전에 검사를 돌리고 리뷰를 요청하며, 리뷰어가 파일을 바꾸지 못하게 막습니다.",
+      "source": "./plugins/monha"
+    },
+    {
+      "name": "monha-frontend",
+      "description": "monha 하네스의 프론트엔드 묶음. designer 에이전트를 더합니다.",
+      "source": "./plugins/monha-frontend"
+    }
+  ]
+}

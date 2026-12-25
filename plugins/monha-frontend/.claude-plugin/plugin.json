@@ -1,0 +1,11 @@
+{
+  "name": "monha-frontend",
+  "description": "monha 하네스의 프론트엔드 묶음. 화면의 구조와 상태, 디자인 토큰을 설계 문서로 정하는 designer 에이전트를 더합니다. monha 플러그인과 함께 씁니다.",
+  "author": {
+    "name": "baegofda",
+    "url": "https://github.com/baegofda"
+  },
+  "dependencies": [
+    "monha"
+  ]
+}

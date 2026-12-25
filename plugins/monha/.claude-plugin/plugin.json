@@ -1,0 +1,8 @@
+{
+  "name": "monha",
+  "description": "프로젝트에 묶이지 않는 검증 하네스. A project-independent verification harness: runs checks before stopping, asks for review, and keeps the reviewer read-only.",
+  "author": {
+    "name": "baegofda",
+    "url": "https://github.com/baegofda"
+  }
+}
