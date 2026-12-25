@@ -24,7 +24,7 @@ monha는 Claude Code가 작업을 마치는 시점에 검사를 돌리고 리뷰
 
 ## 설치
 
-마켓플레이스를 추가한 뒤 플러그인을 설치합니다. 이 저장소는 비공개이므로, 저장소를 읽을 수 있는 GitHub 계정으로 인증된 컴퓨터에서만 추가할 수 있습니다.
+마켓플레이스를 추가한 뒤 플러그인을 설치합니다.
 
 ```
 claude plugin marketplace add baegofda/monha
