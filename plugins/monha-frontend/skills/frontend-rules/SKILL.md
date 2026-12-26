@@ -1,6 +1,6 @@
 ---
 name: frontend-rules
-description: 프론트엔드 코드(React, TypeScript, JSX, HTML, CSS, Tailwind CSS, Storybook)를 쓰거나 고치거나 리뷰할 때 따르는 코드 작성 규칙입니다. 이름 짓기, 문법과 선언, import 순서, 마크업과 접근성 규칙이 들어 있습니다.
+description: 프론트엔드 코드(React, TypeScript, JSX, HTML, CSS, Tailwind CSS, Storybook)를 쓰거나 고치거나 리뷰할 때 따르는 코드 작성 규칙입니다. 이름 짓기, 문법과 선언, import 순서, 디렉터리 구조, 마크업과 접근성 규칙이 들어 있습니다.
 ---
 
 # 프론트엔드 코드 규칙
@@ -15,6 +15,7 @@ description: 프론트엔드 코드(React, TypeScript, JSX, HTML, CSS, Tailwind 
 | `declaration.md` | 변수, 상수, 함수, 파라미터를 선언하거나 데이터 요청 코드를 나눌 때                      |
 | `syntax.md`      | 조건문, 비교, `return`, 삼항 연산자, 객체 접근, `export`를 쓸 때                        |
 | `code-style.md`  | 들여쓰기, 세미콜론, 따옴표를 정할 때                                                    |
+| `directory.md`   | 파일을 새로 만들거나 옮길 때. `core`, `domains`, `pages`의 구분과 폴더 구성을 다룹니다. |
 | `import.md`      | import 문의 경로와 순서를 정할 때                                                       |
 | `html.md`        | HTML 태그와 heading을 고를 때                                                           |
 | `a11y.md`        | 이미지, 폼 레이블, 자동 재생, WAI-ARIA처럼 접근성과 관련된 마크업을 다룰 때             |
